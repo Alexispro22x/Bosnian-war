@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bosnian War Explainer</title>
+<style>
+:root {
+  --bg:#f5f0e6;
+  --text:#3a2f2f;
+  --card:#fff3e6;
+  --accent:#c67c5f;
+  --accent2:#e0a173;
+  --pill-bg:#ead7c4;
+  --pill-hover:#d8bfa3;
+}
+body {
+  margin:0;
+  font-family:'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(180deg,#f5f0e6,#e6ded1);
+  color: var(--text);
+}
+.wrap { max-width:1200px; margin:auto; padding:20px; }
+header h1 { color: var(--accent); text-shadow: 0 0 4px rgba(198,124,95,0.5); }
+.nav { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.nav button { padding:8px 12px; border-radius:10px; border:none; cursor:pointer; background: var(--pill-bg); color: var(--text); transition:.3s; }
+.nav button.active { background: linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; }
+.card { background: var(--card); padding:20px; border-radius:12px; margin-top:16px; color:var(--text); box-shadow:0 8px 20px rgba(0,0,0,0.2); transition:.3s; }
+.card:hover{box-shadow:0 12px 25px rgba(0,0,0,0.3);}
+.pill{cursor:pointer; padding:6px 10px; border-radius:999px; background: var(--pill-bg); display:inline-block; margin:4px; transition:.2s;}
+.pill:hover{background: var(--pill-hover);}
+.carousel { display:flex; align-items:center; gap:12px; margin-top:10px; overflow:hidden; }
+.slide { flex:0 0 100%; padding:14px; border-radius:12px; background: #f4e6d8; border:1px solid rgba(198,124,95,0.3); display:none; }
+.slide.active { display:block; }
+button.nav-slide { padding:6px 12px; margin:4px; border-radius:8px; border:none; cursor:pointer; background: var(--accent); color:#fff; font-weight:bold; }
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;}
+.modal{background:#fff3e6; border-radius:12px; max-width:900px; width:100%; padding:20px; color:var(--text);}
+.close{padding:6px 10px; border:none; border-radius:8px; cursor:pointer; background:var(--accent2); color:#fff; float:right; font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Bosnian War (1992-1995) Explainer</h1>
+<nav class="nav">
+<button class="active" data-tab="overview">Overview</button>
+<button data-tab="timeline">Timeline</button>
+<button data-tab="belligerents">Belligerents</button>
+<button data-tab="equipment">Equipment</button>
+<button data-tab="victories">Victories/Losses</button>
+<button data-tab="un">UN/NATO</button>
+</nav>
+</header>
+<main>
+<section id="overview" class="card">
+<h2 style="color:var(--accent); text-shadow:0 0 4px rgba(198,124,95,0.5)">Overview</h2>
+<p><strong>Duration:</strong> 1992-1995<br><strong>Entities formed:</strong> Federation of BiH, Republika Srpska<br><strong>Total casualties:</strong> ~100,000+<br><strong>Main leaders:</strong> Alija Izetbegović, Radovan Karadžić, Franjo Tuđman</p>
+</section>
+<section id="timeline" class="card" style="display:none;"></section>
+<section id="belligerents" class="card" style="display:none;"></section>
+<section id="equipment" class="card" style="display:none;"></section>
+<section id="victories" class="card" style="display:none;"></section>
+<section id="un" class="card" style="display:none;"></section>
+</main>
+</div>
+<div id="modalRoot" style="display:none"></div>
+<script>
+const modalRoot = document.getElementById('modalRoot');
+function openModal(title, content){
+    modalRoot.style.display='block';
+    modalRoot.innerHTML=`<div class='modal-back'><div class='modal'><button class='close'>X</button><h3>${title}</h3><div>${content}</div></div></div>`;
+}
+function closeModal(){ modalRoot.style.display='none'; modalRoot.innerHTML=''; }
+modalRoot.addEventListener('click', e=>{ if(e.target.classList.contains('close') || e.target.classList.contains('modal-back')) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+// Tabs
+const tabs = document.querySelectorAll('.nav button');
+tabs.forEach(btn => btn.addEventListener('click',()=>{
+    tabs.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const id = btn.dataset.tab;
+    document.querySelectorAll('main > section').forEach(s=>s.style.display = s.id===id?'block':'none');
+}));
+
+// Timeline
+const timelineData = [
+{date:'1990', title:'Multi-party elections', text:'Communist systems end, nationalist parties rise.'},
+{date:'1991-06', title:'Croatia & Slovenia independence', text:'JNA intervenes; start of Yugoslav breakup.'},
+{date:'1992-03', title:'Bosnia referendum', text:'Majority Bosniak and Croat vote for independence; Serb population boycotts.'},
+{date:'1992-04-05', title:'Siege of Sarajevo', text:'VRS surrounds Sarajevo. Thousands of civilians die in sniping and shelling.'},
+{date:'1992-1993', title:'Ethnic cleansing', text:'Mass displacements and killings across BiH territory.'},
+{date:'1995-07', title:'Fall of Srebrenica', text:'VRS executes ~8,000 Bosniak men and boys; declared genocide.'},
+{date:'1995-11', title:'Dayton Peace Agreement', text:'Ends large-scale fighting; divides Bosnia into two entities.'}
+];
+const timelineEl = document.getElementById('timeline');
+timelineData.forEach(t => {
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<strong>${t.date}</strong> - <strong>${t.title}</strong> <span class='pill'>Expand</span><div style='display:none;margin-top:6px;color:#7a5e4d;'>${t.text}</div>`;
+    timelineEl.appendChild(div);
+});
+timelineEl.addEventListener('click', e=>{
+    if(e.target.classList.contains('pill')){
+        const det = e.target.nextElementSibling;
+        det.style.display = det.style.display==='none'?'block':'none';
+        e.target.textContent = det.style.display==='none'?'Expand':'Hide';
+    }
+});
+
+// Belligerents
+const belligerentsData = {
+arbi:[{name:'Alija Izetbegović',role:'President (Bosnia)'},{name:'Rasim Delić',role:'ARBiH Chief of Staff'}],
+rs:[{name:'Radovan Karadžić',role:'President RS'},{name:'Ratko Mladić',role:'VRS Commander'}],
+hrv:[{name:'Franjo Tuđman',role:'President Croatia'},{name:'Mate Boban',role:'Leader Bosnian Croats'}]
+};
+const bellEl = document.getElementById('belligerents');
+for(const side in belligerentsData){
+    const sect = document.createElement('div');
+    sect.innerHTML=`<h3>${side.toUpperCase()}</h3>`;
+    belligerentsData[side].forEach(l => {
+        const btn = document.createElement('div');
+        btn.className='pill'; btn.textContent=l.name;
+        btn.addEventListener('click', ()=>openModal(l.name,l.role));
+        sect.appendChild(btn);
+    });
+    bellEl.appendChild(sect);
+}
+
+// Equipment
+const equipmentData = [
+{group:'Tanks',items:[{name:'M-84',cost:'$2–4M',quantity:{arbi:10,rs:50,hrv:20}},{name:'T-55',cost:'$50k–200k',quantity:{arbi:30,rs:100,hrv:40}}]},
+{group:'Artillery',items:[{name:'D-30 122mm',cost:'$25k–100k',quantity:{arbi:20,rs:50,hrv:30}}]},
+{group:'Small Arms',items:[{name:'AK-47',cost:'$500–800',quantity:{arbi:5000,rs:15000,hrv:7000}},{name:'M16',cost:'$700–1200',quantity:{arbi:3000,rs:0,hrv:2000}}]}
+];
+const equipEl = document.getElementById('equipment');
+equipmentData.forEach(g => {
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<h3>${g.group}</h3>`;
+    g.items.forEach(i => {
+        const btn = document.createElement('div'); btn.className='pill';
+        btn.textContent=i.name;
+        btn.addEventListener('click', ()=>{
+            let qty = '';
+            for(let side in i.quantity){ qty += side.toUpperCase()+': '+i.quantity[side]+'<br>'; }
+            openModal(i.name,'Cost: '+i.cost+'<br>Quantity:<br>'+qty);
+        });
+        div.appendChild(btn);
+    });
+    equipEl.appendChild(div);
+});
+
+// Victories/Losses
+const victoriesEl = document.getElementById('victories');
+const slidesData = [
+  {title:'Siege of Sarajevo', date:'1992-1996', attacker:'VRS', defender:'Bosnian civilians and ARBiH', outcome:'Siege lasted years; heavy civilian casualties', casualties:'~13,000 killed', notes:'Constant shelling and sniping; one of the longest sieges in modern history'},
+  {title:'Srebrenica Massacre', date:'July 1995', attacker:'VRS', defender:'Bosniak civilians', outcome:'Genocide declared', casualties:'~8,000 killed', notes:'Men and boys executed; women displaced'},
+  {title:'Operation Storm', date:'August 1995', attacker:'Croatian Army', defender:'Serb forces in Krajina', outcome:'Croatian victory; Serb retreat', casualties:'~1,000 deaths; 150,000 displaced', notes:'Major turning point ending large-scale conflict in Croatia-Bosnia region'}
+];
+const carousel = document.createElement('div');
+carousel.className='carousel';
+slidesData.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='slide'; if(i===0) div.classList.add('active');
+    div.innerHTML=`<h3>${s.title}</h3><p><strong>Date:</strong> ${s.date}</p><p><strong>Attacker → Defender:</strong> ${s.attacker} → ${s.defender}</p><p><strong>Outcome:</strong> ${s.outcome}</p><p><strong>Casualties:</strong> ${s.casualties}</p><p><strong>Notes:</strong> ${s.notes}</p>`;
+    carousel.appendChild(div);
+});
+const prevBtn=document.createElement('button'); prevBtn.className='nav-slide'; prevBtn.textContent='Prev';
+const nextBtn=document.createElement('button'); nextBtn.className='nav-slide'; nextBtn.textContent='Next';
+victoriesEl.appendChild(prevBtn);
+victoriesEl.appendChild(nextBtn);
+victoriesEl.appendChild(carousel);
+let currentSlide=0;
+prevBtn.addEventListener('click',()=>{
+    carousel.children[currentSlide].classList.remove('active');
+    currentSlide=(currentSlide-1+slidesData.length)%slidesData.length;
+    carousel.children[currentSlide].classList.add('active');
+});
+nextBtn.addEventListener('click',()=>{
+    carousel.children[currentSlide].classList.remove('active');
+    currentSlide=(currentSlide+1)%slidesData.length;
+    carousel.children[currentSlide].classList.add('active');
+});
+
+// UN/NATO
+const unEl = document.getElementById('un');
+const unData=[
+  {name:'UN Peacekeeping',desc:'UN deployed peacekeepers to protect safe areas and enforce arms embargoes. Limited effectiveness due to restricted mandate.'},
+  {name:'NATO airstrikes',desc:'NATO intervened in 1994-1995 with air campaigns, particularly Operation Deliberate Force, to weaken VRS positions and enforce peace.'}
+];
+unData.forEach(u=>{
+    const btn=document.createElement('div'); btn.className='pill'; btn.textContent=u.name;
+    btn.addEventListener('click',()=>openModal(u.name,u.desc));
+    unEl.appendChild(btn);
+});
+</script>
+</body>
+</html>
